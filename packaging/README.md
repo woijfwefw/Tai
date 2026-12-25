@@ -3,7 +3,7 @@
 | 渠道 | 文件 | 状态 |
 | --- | --- | --- |
 | Scoop | [`bucket/tai.json`](../bucket/tai.json) | 本仓库就是 bucket，合并到 master 后生效 |
-| winget | [`winget/woijfwefw.Tai`](winget/woijfwefw.Tai) | 2.8.0 已提交到 [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs/pull/514991)，等审核合并；这里的清单是 2.9.0，还没提交 |
+| winget | [`winget/woijfwefw.Tai`](winget/woijfwefw.Tai) | 2.9.0 已提交到 [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs/pull/514991)，等审核合并 |
 | 浏览器扩展商店 | [`browser-stores`](browser-stores/README.md) | 上架要填的文字和图片，还没有提交 |
 
 Scoop 和 winget 都要等 Release 正式发布（不是草稿）以后再更新，否则下载地址打不开。
