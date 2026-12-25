@@ -10,6 +10,7 @@ import { displayName } from "../lib/actions";
 import { shortName } from "../lib/catalog";
 import { confirmDeleteCategory } from "../lib/deleteCategory";
 import { normalizeColor, parseRgb, resolveColor } from "../lib/charts";
+import { useEmojiBox } from "../lib/emoji";
 import { iconColor, isLetterIcon } from "../lib/iconColor";
 import { deltaE, oklch } from "../lib/palette";
 import { squarePng } from "../lib/picture";
@@ -185,6 +186,11 @@ function pickIcon(file: string) {
 const picture = shallowRef<{ png: Blob; url: string } | null>(null);
 watch(picture, (_, old) => old && URL.revokeObjectURL(old.url));
 onBeforeUnmount(() => (picture.value = null));
+function setPicture(png: Blob) {
+  picture.value = { png, url: URL.createObjectURL(png) };
+  pickingIcon.value = false;
+}
+const { text: emoji, bad: noEmoji } = useEmojiBox(setPicture);
 const fileInput = ref<HTMLInputElement>();
 async function pickPicture() {
   const el = fileInput.value!;
@@ -193,9 +199,7 @@ async function pickPicture() {
   el.value = "";
   if (!f) return;
   try {
-    const png = await squarePng(f);
-    picture.value = { png, url: URL.createObjectURL(png) };
-    pickingIcon.value = false;
+    setPicture(await squarePng(f));
   } catch {
     toast(t("catEdit.pictureBad"), "error");
   }
@@ -359,6 +363,10 @@ async function remove() {
           >
             <img :src="`/emoji/${i}.png`" alt="" loading="lazy" />
           </button>
+          <div class="type">
+            <Input v-model="emoji" size="sm" :placeholder="t('catEdit.emoji')" :invalid="noEmoji" />
+            <span v-if="noEmoji" class="bad">{{ t('catEdit.emojiNone') }}</span>
+          </div>
           <Button size="sm" icon="image" class="own" @click="fileInput?.click()">{{ t('catEdit.picture') }}</Button>
           <input ref="fileInput" type="file" accept="image/*" hidden @change="pickPicture" />
         </div>
@@ -562,6 +570,16 @@ async function remove() {
 .em img {
   width: 18px;
   height: 18px;
+}
+.type {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 3px;
+  margin: 5px 2px 0;
+}
+.bad {
+  font-size: 11px;
+  color: var(--destructive);
 }
 .own {
   grid-column: 1 / -1;
