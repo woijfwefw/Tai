@@ -55,8 +55,8 @@ const emit = defineEmits<{
   contextmenu: [e: ChartEvent];
   hover: [e: ChartEvent | null];
   axisclick: [index: number];
-  /** Hovered category index (callout charts only); null on leave. */
-  axishover: [index: number | null];
+  /** Hovered category index (callout charts, or axisClick charts without callout); null on leave. */
+  axishover: [index: number | null, ev?: MouseEvent];
 }>();
 
 const root = ref<HTMLDivElement>();
@@ -145,7 +145,15 @@ function tryInit() {
     return Number.isFinite(x) ? Math.round(x) : null;
   };
   c.getZr().on("mousemove", (ev) => {
-    if (!props.callout) return;
+    if (!props.callout) {
+      if (!props.axisClick) return;
+      // Non-callout consumers (e.g. showTip) get continuous pointer moves; suppress the clicked column until the pointer moves off it.
+      const i = pick(ev);
+      const ne = (ev.event || ev) as unknown as MouseEvent;
+      if (i !== clickedIdx) clickedIdx = null;
+      emit("axishover", i === clickedIdx ? null : i, ne);
+      return;
+    }
     const i = pick(ev);
     if (i != null && i === clickedIdx) return;
     clickedIdx = null;
@@ -156,7 +164,8 @@ function tryInit() {
   });
   c.getZr().on("globalout", () => {
     clickedIdx = null;
-    if (props.callout && hoverIdx.value != null) {
+    if (!props.callout && props.axisClick) emit("axishover", null);
+    else if (hoverIdx.value != null) {
       hoverIdx.value = null;
       emit("axishover", null);
     }
