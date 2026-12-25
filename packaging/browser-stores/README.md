@@ -1,5 +1,7 @@
 # 浏览器扩展上架
 
+**现在的状态**：2026-12-25 已提交到 Chrome 应用商店，等审核。Edge 和 Firefox 暂时不上架，下面的内容留着以后用。通过后的地址是 <https://chromewebstore.google.com/detail/lojcjfcbehkdeflbmjjannobpongigdn>。
+
 三个商店分开提交，互不影响。要填的文字都在下面，直接复制；图片在 [`images`](images)。
 
 | 商店 | 提交入口 | 上传哪个包 | 费用 |
