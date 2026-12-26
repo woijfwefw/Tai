@@ -309,3 +309,9 @@ cargo tauri build
 ## 贡献
 
 欢迎提交 Issue 和 Pull Request 来改进这个项目，中文、英文都可以。想增加一种语言，见 [docs/translating.md](docs/translating.md)。
+
+提交 PR 前请看一下这几点：
+
+- 改了界面，就在 PR 里放上改动前和改动后的对比图。[#452](https://github.com/woijfwefw/Tai/pull/452) 是一个好例子
+- 用 AI 写代码没有问题，但要先在自己电脑上运行过，并且亲眼看过效果
+- 自己要清楚这个 PR 改了什么、为什么改，不要让 AI 生成完就直接提交
