@@ -9,6 +9,9 @@ export const CORNER = { min: 0, max: 16, default: 8 };
 /** Radii up to 3px sit on things of about 8px (legend squares, thin bars): much more and a square is a circle. */
 const SMALL = 3;
 const SMALL_MAX = 1.5; // same number as --corner-s in style.css
+/** Chromium's squircle (superellipse exponent 4; round is 2) looks squarer at the same radius. Radius factor that
+ *  matches a round corner's size: curve overlap 1.745, corner area 1.718, diagonal cut 1.841. Linear, so 0 stays 0. */
+const SQUIRCLE_SCALE = 1.75;
 
 const scale = ref(1);
 
@@ -22,9 +25,24 @@ export const canSquircle = typeof CSS !== "undefined" && CSS.supports("corner-sh
 
 export function applyCorners(g?: { CornerSize: number; IsSquircle: boolean }) {
   const size = Math.min(CORNER.max, Math.max(CORNER.min, g?.CornerSize ?? CORNER.default));
-  scale.value = size / CORNER.default;
+  scale.value = (size / CORNER.default) * (g?.IsSquircle ? SQUIRCLE_SCALE : 1);
   const root = document.documentElement;
-  if (size === CORNER.default) root.style.removeProperty("--corner");
-  else root.style.setProperty("--corner", String(scale.value));
   root.classList.toggle("squircle", !!g?.IsSquircle);
+  if (scale.value === 1) root.style.removeProperty("--corner");
+  else root.style.setProperty("--corner", String(scale.value));
+  // Small fixed-height controls cap at h/2 early in squircle (see --corner-sm in style.css). Keep the plain squircle
+  // scale up to size 8, then ease to scale 2 (round's factor at max) and shape from squircle to round over 8..max.
+  if (!g?.IsSquircle) {
+    root.style.removeProperty("--corner-sm");
+    root.style.removeProperty("--corner-sm-shape");
+    return;
+  }
+  if (size <= CORNER.default) {
+    root.style.setProperty("--corner-sm", String(scale.value));
+    root.style.setProperty("--corner-sm-shape", "squircle");
+  } else {
+    const t = (size - CORNER.default) / (CORNER.max - CORNER.default);
+    root.style.setProperty("--corner-sm", String(SQUIRCLE_SCALE + (CORNER.max / CORNER.default - SQUIRCLE_SCALE) * t));
+    root.style.setProperty("--corner-sm-shape", t >= 1 ? "round" : `superellipse(${2 - t})`);
+  }
 }
