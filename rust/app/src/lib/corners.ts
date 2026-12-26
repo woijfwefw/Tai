@@ -1,7 +1,7 @@
 // 设置 › 外观 › 圆角. Every corner in the app is its design radius × one scale: `--corner` on <html>, 1 at the default
 // size. Style sheets need nothing for it: vite.config.ts multiplies each px radius they contain. Corners made in code go
-// through cornerCss() (inline styles) or corner() (canvas and SVG, which need the number). Circles and pills keep their
-// shape: they are written as 50% / var(--radius-full).
+// through cornerCss() (inline styles), cornerPx() (the same as a number) or corner() (canvas and SVG, which only draw arcs).
+// Circles and pills keep their shape: they are written as 50% / var(--radius-full).
 import { ref } from "vue";
 
 /** General.CornerSize = radius of a card in px. */
@@ -13,10 +13,14 @@ const SMALL_MAX = 1.5; // same number as --corner-s in style.css
  *  matches a round corner's size: curve overlap 1.745, corner area 1.718, diagonal cut 1.841. Linear, so 0 stays 0. */
 const SQUIRCLE_SCALE = 1.75;
 
+const arc = ref(1);
 const scale = ref(1);
 
+const scaled = (px: number, by: number) => px * (px <= SMALL ? Math.min(by, SMALL_MAX) : by);
 /** A radius of `px` in the design, at the size the user picked. Reactive. */
-export const corner = (px: number): number => px * (px <= SMALL ? Math.min(scale.value, SMALL_MAX) : scale.value);
+export const corner = (px: number): number => scaled(px, arc.value);
+/** The same for an element of the page, which has the shape the user picked. */
+export const cornerPx = (px: number): number => scaled(px, scale.value);
 /** The same as CSS; `small` for icons, which would lose their own corners. */
 export const cornerCss = (px: number, small = px <= SMALL): string => `calc(${px}px * var(${small ? "--corner-s" : "--corner"}))`;
 
@@ -25,7 +29,8 @@ export const canSquircle = typeof CSS !== "undefined" && CSS.supports("corner-sh
 
 export function applyCorners(g?: { CornerSize: number; IsSquircle: boolean }) {
   const size = Math.min(CORNER.max, Math.max(CORNER.min, g?.CornerSize ?? CORNER.default));
-  scale.value = (size / CORNER.default) * (g?.IsSquircle ? SQUIRCLE_SCALE : 1);
+  arc.value = size / CORNER.default;
+  scale.value = arc.value * (g?.IsSquircle ? SQUIRCLE_SCALE : 1);
   const root = document.documentElement;
   root.classList.toggle("squircle", !!g?.IsSquircle);
   if (scale.value === 1) root.style.removeProperty("--corner");

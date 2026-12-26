@@ -38,8 +38,6 @@ const props = withDefaults(
     /** hourly: tooltip HTML of hour h (its top apps); default = the leading app only */
     stripTip?: (hour: number) => string | null;
     callout?: CalloutFn;
-    /** The bar whose content is listed next to the chart: the others are dimmed. */
-    selected?: number | null;
     /** The parts of a bar next to each other instead of on top. */
     grouped?: boolean;
     height: number;

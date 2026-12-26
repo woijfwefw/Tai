@@ -1,104 +1,75 @@
-//! Installed font families for 设置 › 外观 › 字体. Read only: nothing is saved or changed here.
+//! The installed fonts for 设置 › 外观 › 字体. DirectWrite lists families, which is what the pages look a font up by; GDI
+//! would name each weight as a font of its own.
 
-/// Font family names installed on Windows: vertical (`@…`) faces left out, no duplicates, sorted by name.
-#[tauri::command]
-pub fn list_fonts() -> Vec<String> {
+use serde::Serialize;
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Font {
+    /// What is saved: the English name, which the pages find in every language.
+    name: String,
+    /// The name in the language of Tai.
+    label: String,
+}
+
+/// Every installed font once, in no order.
+#[tauri::command(async)]
+pub fn list_fonts() -> Vec<Font> {
     #[cfg(windows)]
-    {
-        win::families()
-    }
-    #[cfg(not(windows))]
-    {
+    return win::fonts(crate::lang::ui_code()).unwrap_or_else(|e| {
+        log::warn!("list the installed fonts: {e}");
         Vec::new()
-    }
+    });
+    #[cfg(not(windows))]
+    return Vec::new();
+}
+
+/// The name to save and the one to show, from the names a font has: (locale, name). None = nothing to pick it by.
+fn pick(names: &[(String, String)], ui: &str) -> Option<Font> {
+    let names: Vec<_> = names.iter().filter(|(_, n)| !n.is_empty() && !n.starts_with('@')).collect();
+    let speaks = |l: &str, lang: &str| l.split('-').next().is_some_and(|x| x.eq_ignore_ascii_case(lang.split('-').next().unwrap_or(lang)));
+    let of = |lang: &str| {
+        let same = names.iter().find(|(l, _)| l.eq_ignore_ascii_case(lang));
+        same.or_else(|| names.iter().find(|(l, _)| speaks(l, lang))).map(|(_, n)| n.clone())
+    };
+    let name = of("en-us").or_else(|| names.first().map(|(_, n)| n.clone()))?;
+    Some(Font { label: of(ui).unwrap_or_else(|| name.clone()), name })
 }
 
 #[cfg(windows)]
 mod win {
-    use std::collections::BTreeSet;
+    use super::{pick, Font};
+    use std::collections::HashSet;
+    use windows::core::Result;
+    use windows::Win32::Graphics::DirectWrite::{DWriteCreateFactory, IDWriteFactory, IDWriteLocalizedStrings, DWRITE_FACTORY_TYPE_SHARED};
 
-    use windows::Win32::Graphics::DirectWrite::{
-        DWriteCreateFactory, IDWriteFactory, IDWriteFontCollection, IDWriteLocalizedStrings,
-        DWRITE_FACTORY_TYPE_SHARED,
-    };
-
-    fn read_string(names: &IDWriteLocalizedStrings, index: u32, is_locale: bool) -> Option<String> {
-        unsafe {
-            let len = if is_locale {
-                names.GetLocaleNameLength(index).ok()?
-            } else {
-                names.GetStringLength(index).ok()?
-            };
-            // Lengths exclude the trailing null the getters write into the buffer.
-            let mut buf = vec![0u16; len as usize + 1];
-            if is_locale {
-                names.GetLocaleName(index, &mut buf).ok()?;
-            } else {
-                names.GetString(index, &mut buf).ok()?;
-            }
-            let end = buf.iter().position(|&c| c == 0).unwrap_or(buf.len());
-            Some(String::from_utf16_lossy(&buf[..end]).trim().to_string())
-        }
-    }
-
-    // Name preference: en-us, then zh-cn, then any locale (names Chromium matches by).
-    fn pick_name(names: &IDWriteLocalizedStrings) -> Option<String> {
-        let mut zh = None;
-        let mut any = None;
-        let count = unsafe { names.GetCount() };
-        for i in 0..count {
-            let Some(name) = read_string(names, i, false) else {
-                continue;
-            };
-            if name.is_empty() || name.starts_with('@') {
-                continue;
-            }
-            let locale = read_string(names, i, true).unwrap_or_default();
-            if locale.eq_ignore_ascii_case("en-us") {
-                return Some(name);
-            }
-            if locale.eq_ignore_ascii_case("zh-cn") {
-                if zh.is_none() {
-                    zh = Some(name);
-                }
-            } else if any.is_none() {
-                any = Some(name);
-            }
-        }
-        zh.or(any)
-    }
-
-    fn collect() -> windows::core::Result<Vec<String>> {
-        let mut set = BTreeSet::new();
+    pub fn fonts(ui: &str) -> Result<Vec<Font>> {
+        let mut out = Vec::new();
+        let mut seen = HashSet::new();
         unsafe {
             let factory: IDWriteFactory = DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED)?;
-            let mut coll: Option<IDWriteFontCollection> = None;
-            factory.GetSystemFontCollection(&mut coll, false)?;
-            let Some(coll) = coll else {
-                return Ok(Vec::new());
-            };
-            for i in 0..coll.GetFontFamilyCount() {
-                let Ok(fam) = coll.GetFontFamily(i) else {
-                    continue;
-                };
-                let Ok(names) = fam.GetFamilyNames() else {
-                    continue;
-                };
-                if let Some(name) = pick_name(&names) {
-                    set.insert(name);
-                }
+            let mut all = None;
+            factory.GetSystemFontCollection(&mut all, false)?;
+            let Some(all) = all else { return Ok(out) };
+            for i in 0..all.GetFontFamilyCount() {
+                // A font that is just being removed has no names any more.
+                let Ok(names) = all.GetFontFamily(i).and_then(|f| f.GetFamilyNames()).and_then(|n| read(&n)) else { continue };
+                out.extend(pick(&names, ui).filter(|f| seen.insert(f.name.to_lowercase())));
             }
         }
-        let mut list: Vec<String> = set.into_iter().collect();
-        list.sort_by(|a, b| {
-            a.to_lowercase()
-                .cmp(&b.to_lowercase())
-                .then_with(|| a.cmp(b))
-        });
-        Ok(list)
+        Ok(out)
     }
 
-    pub fn families() -> Vec<String> {
-        collect().unwrap_or_default()
+    unsafe fn read(names: &IDWriteLocalizedStrings) -> Result<Vec<(String, String)>> {
+        let text = |len: u32, get: &dyn Fn(&mut [u16]) -> Result<()>| {
+            // The length is without the 0 at the end.
+            let mut buf = vec![0; len as usize + 1];
+            get(&mut buf).map(|()| String::from_utf16_lossy(&buf[..len as usize]).trim().to_string())
+        };
+        (0..names.GetCount())
+            .map(|i| {
+                let locale = text(names.GetLocaleNameLength(i)?, &|b| names.GetLocaleName(i, b))?;
+                Ok((locale, text(names.GetStringLength(i)?, &|b| names.GetString(i, b))?))
+            })
+            .collect()
     }
 }

@@ -8,13 +8,14 @@
 // stacked bars (行为 › 规则概况) and tiny daily bars (range previews). 外观 = theme only (配色/主题色 removed).
 // All colours are CSS vars / chart tokens, so a palette roll re-themes the page live.
 // Every change auto-saves (debounced). A header search filters rows across all groups.
-import { computed, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, shallowRef, watch } from "vue";
 import { useRoute } from "vue-router";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { langs, t, tn } from "../i18n";
 import T from "../i18n/T";
-import { clockText, dateText, hourText } from "../i18n/fmt";
+import { clockText, compareNames, dateText, hourText } from "../i18n/fmt";
 import { api, type AppInfo, type Config } from "../lib/api";
+import { logError } from "../lib/errlog";
 import { UI_MODES, simple } from "../lib/mode";
 import { findOldStart, oldStart, stopOldStart } from "../lib/oldStart";
 import { state, applySkin, fail, saveConfig, setDayStart, setLive, SYSTEM_FONT, toast } from "../lib/store";
@@ -234,33 +235,24 @@ const liveLines = computed<SelectOption<number>[]>(() => [
 ]);
 
 // ------------------------------------------------------------------ font (外观)
-/** Installed font families, read once when the page opens. */
-const fontList = ref<string[]>([]);
-const fontOptions = computed<SelectOption<string>[]>(() => [
-  { value: "", label: t("set.font.default") },
-  ...fontList.value.map((f) => ({ value: f, label: f })),
-]);
-/** 系统默认 = ""; the old 跟随系统 ("system-ui") or a font that is not installed counts as 系统默认, and is stored as "". */
-const fontFamily = computed({
-  get: () => {
-    const f = (cfg.value?.General.FontFamily ?? "").trim();
-    return !f || f === SYSTEM_FONT || !fontList.value.includes(f) ? "" : f;
-  },
-  set: (v) => (cfg.value!.General.FontFamily = !v || v === SYSTEM_FONT ? "" : String(v)),
+const installed = shallowRef<SelectOption<string>[]>([]);
+api
+  .listFonts()
+  .then((l) => (installed.value = l.map((f) => ({ value: f.name, label: f.label })).sort((a, b) => compareNames(a.label, b.label))))
+  .catch((e) => logError("fonts", e));
+const savedFont = computed(() => cfg.value?.General.FontFamily.trim() ?? "");
+/** 默认, 跟随系统, all installed ones. A name typed by hand in an earlier version stays, also when it is not among them. */
+const fonts = computed<SelectOption<string>[]>(() => {
+  const first = [{ value: "", label: t("set.font.default") }, { value: SYSTEM_FONT, label: t("set.font.system") }];
+  const f = savedFont.value;
+  const known = [...first, ...installed.value].some((o) => o.value === f || o.label === f);
+  return [...first, ...(known ? [] : [{ value: f, label: f }]), ...installed.value];
 });
-/** An old 跟随系统 reads as 系统默认; touching the list stores "" (selecting the same option emits nothing). */
-function clearLegacyFont() {
-  const g = cfg.value?.General;
-  if (g && g.FontFamily.trim() === SYSTEM_FONT) g.FontFamily = "";
-}
-/** Once the installed list is known, a font that is not in it falls back to 系统默认 (""). Empty list = unknown, keep. */
-function setFontList(list: string[]) {
-  if (!list.length) return;
-  fontList.value = list;
-  const g = cfg.value?.General;
-  const f = g?.FontFamily.trim() ?? "";
-  if (g && f && f !== SYSTEM_FONT && !list.includes(f)) g.FontFamily = "";
-}
+const fontFamily = computed({
+  // The Chinese name of one that is listed by its English one is the same font.
+  get: () => installed.value.find((o) => o.label === savedFont.value)?.value ?? savedFont.value,
+  set: (v) => (cfg.value!.General.FontFamily = v),
+});
 
 // ------------------------------------------------------------------ search
 const query = ref("");
@@ -418,8 +410,6 @@ onMounted(async () => {
       fail(e);
     }
   }
-  // After cfg is ready, so an unknown saved font can be cleared once the list is known.
-  api.listFonts().then(setFontList).catch(() => {});
   jumpToHash();
 });
 onBeforeUnmount(() => {
@@ -860,9 +850,7 @@ const saveText = computed(() => t(saving.value ? "set.saving" : savedFlash.value
           </SettingRow>
           <SettingRow icon="type" :label="t('set.font')" :description="t('set.font.d')" :keywords="t('set.font.kw')">
             <template #control>
-              <div class="font-sel" @pointerdown="clearLegacyFont" @focusin="clearLegacyFont">
-                <Select v-model="fontFamily" :options="fontOptions" size="sm" width="fit-content" placement="bottom-end" searchable />
-              </div>
+              <div class="font-sel"><Select v-model="fontFamily" :options="fonts" size="sm" width="fit-content" placement="bottom-end" searchable /></div>
             </template>
           </SettingRow>
           <SettingRow icon="corner" :label="t('set.corner')" :description="t('set.corner.d')" :keywords="t('set.corner.kw')">
