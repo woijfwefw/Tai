@@ -157,10 +157,21 @@ async function toggle() {
   transition: background var(--dur-1), color var(--dur-1);
 }
 .stop {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 1.5px;
   background: currentColor;
+}
+/* Snap to whole real pixels at any zoom (see lib/dpr.ts): even sizes keep the square centred with crisp edges. */
+@supports (width: round(nearest, 1px, 1px)) {
+  .act {
+    width: round(nearest, 16px, var(--dpx, 1px));
+    height: round(nearest, 16px, var(--dpx, 1px));
+  }
+  .stop {
+    width: round(nearest, 8px, calc(var(--dpx, 1px) * 2));
+    height: round(nearest, 8px, calc(var(--dpx, 1px) * 2));
+  }
 }
 .rt:hover .act {
   background: var(--foreground);
