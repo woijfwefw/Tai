@@ -63,7 +63,10 @@ async function toggle() {
       @mouseleave="hover = false"
     >
       <span class="sdot" />
-      <span class="txt">{{ hover ? action : word }}</span>
+      <span class="txt">
+        <span :class="{ ghost: hover }">{{ word }}</span>
+        <span :class="{ ghost: !hover }">{{ action }}</span>
+      </span>
       <span class="act" aria-hidden="true">
         <svg v-if="paused" width="8" height="8" viewBox="0 0 8 8"><path d="M1.5 0.8v6.4L7.2 4z" fill="currentColor" /></svg>
         <span v-else class="stop" />
@@ -103,11 +106,23 @@ async function toggle() {
 .rt:disabled {
   cursor: progress;
 }
+/* word and action share one grid cell so the hidden one sizes .txt: width never jumps on hover */
 .txt {
   min-width: 2.6em;
+  display: inline-grid;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.txt > span {
+  grid-area: 1 / 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.txt > .ghost {
+  visibility: hidden;
 }
 /* does not move: an endless animation keeps the page drawing (and its processes talking) all day (#335) */
 .sdot {
