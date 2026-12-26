@@ -29,15 +29,16 @@ export const canSquircle = typeof CSS !== "undefined" && CSS.supports("corner-sh
 
 export function applyCorners(g?: { CornerSize: number; IsSquircle: boolean }) {
   const size = Math.min(CORNER.max, Math.max(CORNER.min, g?.CornerSize ?? CORNER.default));
+  const squircle = canSquircle && !!g?.IsSquircle;
   arc.value = size / CORNER.default;
-  scale.value = arc.value * (g?.IsSquircle ? SQUIRCLE_SCALE : 1);
+  scale.value = arc.value * (squircle ? SQUIRCLE_SCALE : 1);
   const root = document.documentElement;
-  root.classList.toggle("squircle", !!g?.IsSquircle);
+  root.classList.toggle("squircle", squircle);
   if (scale.value === 1) root.style.removeProperty("--corner");
   else root.style.setProperty("--corner", String(scale.value));
   // Small fixed-height controls cap at h/2 early in squircle (see --corner-sm in style.css). Keep the plain squircle
   // scale up to size 8, then ease to scale 2 (round's factor at max) and shape from squircle to round over 8..max.
-  if (!g?.IsSquircle) {
+  if (!squircle) {
     root.style.removeProperty("--corner-sm");
     root.style.removeProperty("--corner-sm-shape");
     return;

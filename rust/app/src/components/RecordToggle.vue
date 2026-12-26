@@ -124,6 +124,12 @@ async function toggle() {
 .txt > .ghost {
   visibility: hidden;
 }
+/* no room for the longer word next to the navigation */
+@media (max-width: 1079px) {
+  html:not(:lang(zh)) .txt > .ghost {
+    display: none;
+  }
+}
 /* does not move: an endless animation keeps the page drawing (and its processes talking) all day (#335) */
 .sdot {
   width: 6px;
