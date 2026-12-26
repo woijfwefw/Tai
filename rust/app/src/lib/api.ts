@@ -835,6 +835,8 @@ export const api = {
   /** Pause (true) / resume (false) recording; resolves with the status after the tracker applied it. */
   setPaused: (paused: boolean) => call<Status>("set_paused", { paused }),
   config: () => call<Config>("get_config"),
+  /** Font families installed on Windows (no vertical @… faces, sorted). Read only. */
+  listFonts: () => call<string[]>("list_fonts"),
   uiLanguage: () => call<UiLanguage>("ui_language"),
   /** Everything but `Live`, `Sorting`, `General.CheckUpdateOnStart` and `Behavior.DayStartHour`. */
   saveConfig: (config: Config) => call<void>("save_config", { config }),

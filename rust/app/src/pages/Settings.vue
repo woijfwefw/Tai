@@ -26,7 +26,7 @@ import { backupLine, everyText, fileSize } from "../lib/backup";
 import { withDayStart } from "../lib/actions";
 import { dayStart } from "../lib/dayStart";
 import { ymd, today, addDays, dur } from "../lib/time";
-import { Button, EmptyState, IconButton, Input, SearchInput, Segmented, Select, Skeleton, Slider, Switch, type SegOption, type SelectOption } from "../components/ui";
+import { Button, EmptyState, IconButton, SearchInput, Segmented, Select, Skeleton, Slider, Switch, type SegOption, type SelectOption } from "../components/ui";
 import { durShort } from "../lib/charts";
 import { change } from "../lib/time";
 import Icon from "../components/Icon.vue";
@@ -234,29 +234,33 @@ const liveLines = computed<SelectOption<number>[]>(() => [
 ]);
 
 // ------------------------------------------------------------------ font (外观)
-const fonts = computed<SegOption[]>(() => (["default", "system", "custom"] as const).map((v) => ({ value: v, label: t(`set.font.${v}`) })));
-/** 自定义 picked: stays so while the name is still empty (saved as 默认). */
-const customFont = ref(false);
-let lastFont = ""; // the name comes back after a look at the other two
-const fontMode = computed({
+/** Installed font families, read once when the page opens. */
+const fontList = ref<string[]>([]);
+const fontOptions = computed<SelectOption<string>[]>(() => [
+  { value: "", label: t("set.font.default") },
+  ...fontList.value.map((f) => ({ value: f, label: f })),
+]);
+/** 系统默认 = ""; the old 跟随系统 ("system-ui") or a font that is not installed counts as 系统默认, and is stored as "". */
+const fontFamily = computed({
   get: () => {
-    const f = cfg.value?.General.FontFamily.trim() ?? "";
-    return customFont.value ? "custom" : !f ? "default" : f === SYSTEM_FONT ? "system" : "custom";
+    const f = (cfg.value?.General.FontFamily ?? "").trim();
+    return !f || f === SYSTEM_FONT || !fontList.value.includes(f) ? "" : f;
   },
-  set: (m) => {
-    const g = cfg.value!.General;
-    if (fontMode.value === "custom") lastFont = g.FontFamily;
-    customFont.value = m === "custom";
-    g.FontFamily = m === "custom" ? lastFont : m === "system" ? SYSTEM_FONT : "";
-  },
+  set: (v) => (cfg.value!.General.FontFamily = !v || v === SYSTEM_FONT ? "" : String(v)),
 });
-const fontName = computed({
-  get: () => cfg.value?.General.FontFamily ?? "",
-  set: (v: string | number) => {
-    customFont.value = true;
-    cfg.value!.General.FontFamily = String(v);
-  },
-});
+/** An old 跟随系统 reads as 系统默认; touching the list stores "" (selecting the same option emits nothing). */
+function clearLegacyFont() {
+  const g = cfg.value?.General;
+  if (g && g.FontFamily.trim() === SYSTEM_FONT) g.FontFamily = "";
+}
+/** Once the installed list is known, a font that is not in it falls back to 系统默认 (""). Empty list = unknown, keep. */
+function setFontList(list: string[]) {
+  if (!list.length) return;
+  fontList.value = list;
+  const g = cfg.value?.General;
+  const f = g?.FontFamily.trim() ?? "";
+  if (g && f && f !== SYSTEM_FONT && !list.includes(f)) g.FontFamily = "";
+}
 
 // ------------------------------------------------------------------ search
 const query = ref("");
@@ -414,6 +418,8 @@ onMounted(async () => {
       fail(e);
     }
   }
+  // After cfg is ready, so an unknown saved font can be cleared once the list is known.
+  api.listFonts().then(setFontList).catch(() => {});
   jumpToHash();
 });
 onBeforeUnmount(() => {
@@ -852,15 +858,11 @@ const saveText = computed(() => t(saving.value ? "set.saving" : savedFlash.value
           <SettingRow icon="monitor" :label="t('set.zoom')" :description="t('set.zoom.d')" :keywords="t('set.zoom.kw')">
             <template #control><Segmented v-model="cfg.General.UiZoom" :options="ZOOMS" size="sm" /></template>
           </SettingRow>
-          <SettingRow
-            icon="type"
-            :label="t('set.font')"
-            :description="t(fontMode === 'custom' ? 'set.font.dCustom' : 'set.font.d')"
-            :keywords="t('set.font.kw')"
-          >
+          <SettingRow icon="type" :label="t('set.font')" :description="t('set.font.d')" :keywords="t('set.font.kw')">
             <template #control>
-              <Input v-if="fontMode === 'custom'" v-model="fontName" size="sm" class="font-in" :placeholder="t('set.font.placeholder')" :maxlength="64" />
-              <Segmented v-model="fontMode" :options="fonts" size="sm" />
+              <div class="font-sel" @pointerdown="clearLegacyFont" @focusin="clearLegacyFont">
+                <Select v-model="fontFamily" :options="fontOptions" size="sm" width="fit-content" placement="bottom-end" searchable />
+              </div>
             </template>
           </SettingRow>
           <SettingRow icon="corner" :label="t('set.corner')" :description="t('set.corner.d')" :keywords="t('set.corner.kw')">
@@ -1522,8 +1524,14 @@ const saveText = computed(() => t(saving.value ? "set.saving" : savedFlash.value
 .stt.muted {
   color: var(--muted-foreground);
 }
-.font-in {
-  width: 132px;
+.font-sel {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+}
+.font-sel :deep(.ui-sel) {
+  min-width: 88px;
+  max-width: 200px;
 }
 /* inline text link inside a row description */
 .lnk {
