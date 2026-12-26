@@ -47,7 +47,20 @@ const props = withDefaults(
   }>(),
   { avg: 0, shade: () => [], strip: () => [] },
 );
-const emit = defineEmits<{ pick: [index: number] }>();
+const emit = defineEmits<{
+  pick: [index: number, anchor: { left: number; top: number; right: number; bottom: number } | null];
+}>();
+
+/** Popover anchor band spanning the whole card vertically, centred on column `i`: below/above it clears bars, axis, strip and legend. */
+function pickAnchor(i: number) {
+  const el = root.value;
+  if (!el || !n.value) return null;
+  const sr = el.getBoundingClientRect();
+  const cr = el.closest(".bc")?.getBoundingClientRect() ?? sr;
+  const bw = (sr.width - LEFT - RIGHT) / n.value;
+  const cx = sr.left + LEFT + (i + 0.5) * bw;
+  return { left: cx - 8, top: cr.top, right: cx + 8, bottom: cr.bottom };
+}
 
 const LEFT = 32;
 const RIGHT = 6;
@@ -86,7 +99,19 @@ function onRun(ev: MouseEvent, r: { start: number; end: number }) {
 }
 function onRunClick(ev: MouseEvent, r: { start: number; end: number }) {
   hideTip();
-  emit("pick", runHour(ev, r));
+  const h = runHour(ev, r);
+  emit("pick", h, pickAnchor(h));
+}
+/** Bar hover uses the shared pointer-offset tooltip (showTip), same feel as strip runs and the rest of overview. */
+function onAxisHover(i: number | null, ev?: MouseEvent) {
+  if (i == null || !ev) return hideTip();
+  const c = props.callout?.(i);
+  if (!c) return hideTip();
+  showTip(ev, tip(tipTitle(c.label ? `${c.label} · ${c.value}` : c.value), ...(c.rows ?? []).slice(0, 8).map((r) => tipRow(r.color, r.name, r.value, { icon: r.icon, kind: r.kind }))));
+}
+function onPick(i: number) {
+  hideTip();
+  emit("pick", i, pickAnchor(i));
 }
 const totals = computed(() => props.labels.map((_, i) => props.layers.reduce((s, l) => s + l.values[i], 0)));
 const peak = computed(() => Math.max(60, ...(props.grouped ? props.layers.flatMap((l) => l.values) : totals.value)));
@@ -161,6 +186,7 @@ const option = computed(() => {
       axisLabel: { color: t.muted, fontSize: TICK_FS, margin: 6, interval: sparseInterval(n.value, props.hourly ? "hour" : "auto", 7), hideOverlap: true },
     },
     yAxis: yAxes,
+    tooltip: { show: false },
     series,
   };
 });
@@ -168,7 +194,7 @@ const option = computed(() => {
 
 <template>
   <div ref="root" class="sc" :style="{ height: height + 'px' }">
-    <Chart :option="option" :height="height" :empty="!totals.some((v) => v > 0)" :empty-text="emptyText" :callout="callout" :selected="selected" quiet-selected axis-click @axisclick="(i: number) => emit('pick', i)" />
+    <Chart :option="option" :height="height" :empty="!totals.some((v) => v > 0)" :empty-text="emptyText" axis-click @axisclick="onPick" @axishover="onAxisHover" />
     <div v-if="showStrip && cellW > 0" class="strip" :style="{ left: LEFT + 'px', right: RIGHT + 'px', height: STRIP_H + 'px' }" @mouseleave="hideTip">
       <div
         v-for="r in stripRuns"

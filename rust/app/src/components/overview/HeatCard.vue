@@ -42,7 +42,16 @@ import type { CRange } from "./data";
 
 const props = defineProps<{ r: CRange; webEnabled: boolean; tick: number; pagePeriod?: string }>();
 const emit = defineEmits<{
-  hour: [p: { kind: "app" | "site"; date: string; hour: number; x: number; y: number }];
+  hour: [
+    p: {
+      kind: "app" | "site";
+      date: string;
+      hour: number;
+      x: number;
+      y: number;
+      anchor?: { left: number; top: number; right: number; bottom: number } | null;
+    },
+  ];
   open: [to: string];
   menu: [p: { kind: "app" | "site"; item: App | WebSite; ev: MouseEvent }];
   /** card height (px, border box) at which every row reaches its target height; 0 = no extra height needed (≤ 8 rows) */
@@ -501,7 +510,7 @@ function onGridClick(ev: MouseEvent) {
   if (!isDayRows.value) return drillInto(row);
   if (!row.hours[c.h]) return;
   hideTip();
-  emit("hour", { kind: kind.value, date: row.from, hour: c.h, x: ev.clientX, y: ev.clientY });
+  emit("hour", { kind: kind.value, date: row.from, hour: c.h, x: ev.clientX, y: ev.clientY, anchor: hourAnchor(ev.clientX) });
 }
 function regionSpan(idx: number): { s: string; e: string } {
   const reg = model.value.regions[idx];
@@ -582,11 +591,18 @@ function heatTip(r: number, h: number): string {
   const row = rows.value[r];
   return row ? tipTop(row.hours[h], row.days) : "";
 }
+/** Anchor band spanning the card vertically so the hour popover opens below/above cells, ticks and legend. */
+function hourAnchor(x: number) {
+  const b = box.value?.closest(".bc")?.getBoundingClientRect() ?? box.value?.getBoundingClientRect();
+  if (!b) return null;
+  return { left: x - 8, top: b.top, right: x + 8, bottom: b.bottom };
+}
+
 function onHeatPick(p: { row: number; day: string; hour: number; x: number; y: number }) {
   const row = rows.value[p.row];
   if (!row) return;
   if (!isDayRows.value) return drillInto(row);
-  emit("hour", { kind: "app", date: row.from, hour: p.hour, x: p.x, y: p.y });
+  emit("hour", { kind: "app", date: row.from, hour: p.hour, x: p.x, y: p.y, anchor: hourAnchor(p.x) });
 }
 
 // ------------------------------------------------------------------ header words
