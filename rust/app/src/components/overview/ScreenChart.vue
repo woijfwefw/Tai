@@ -6,7 +6,7 @@
 //           line in the app's icon colour. Narrow plots (cells < 14px) drop the icon on 1-hour runs (the line stays);
 //           hovering a run shows that hour's top apps, clicking opens the hour.
 //   others: faint weekend bands behind days, and the average as a short tick between the y labels and the bars (no line across the plot).
-import { computed, ref } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import Chart from "../Chart.vue";
 import AppIcon from "../AppIcon.vue";
 import { useSize } from "./useSize";
@@ -100,14 +100,23 @@ function onRunClick(ev: MouseEvent, r: { start: number; end: number }) {
   const h = runHour(ev, r);
   emit("pick", h, pickAnchor(h));
 }
+let hov: { i: number; at: { clientX: number; clientY: number } } | null = null;
 /** Bar hover uses the shared pointer-offset tooltip (showTip), same feel as strip runs and the rest of overview. */
 function onAxisHover(i: number | null, ev?: MouseEvent) {
+  hov = i == null || !ev ? null : { i, at: { clientX: ev.clientX, clientY: ev.clientY } };
   if (i == null || !ev) return hideTip();
+  barTip(i, ev);
+}
+function barTip(i: number, ev: MouseEvent | { clientX: number; clientY: number }) {
   const c = props.callout?.(i);
   if (!c) return hideTip();
   showTip(ev, tip(tipTitle(c.label ? `${c.label} · ${c.value}` : c.value), ...(c.rows ?? []).slice(0, 8).map((r) => tipRow(r.color, r.name, r.value, { icon: r.icon, kind: r.kind }))));
 }
+// recording goes on under a pointer that rests
+watch(() => props.layers, () => hov && barTip(hov.i, hov.at));
+onBeforeUnmount(() => hov && hideTip());
 function onPick(i: number) {
+  hov = null;
   hideTip();
   emit("pick", i, pickAnchor(i));
 }

@@ -11,7 +11,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, shallowRef, watch } from "vue";
 import { useRoute } from "vue-router";
 import { open, save } from "@tauri-apps/plugin-dialog";
-import { langs, t, tn } from "../i18n";
+import { lang, langs, t, tn } from "../i18n";
 import T from "../i18n/T";
 import { clockText, compareNames, dateText, hourText } from "../i18n/fmt";
 import { api, type AppInfo, type Config } from "../lib/api";
@@ -236,10 +236,15 @@ const liveLines = computed<SelectOption<number>[]>(() => [
 
 // ------------------------------------------------------------------ font (外观)
 const installed = shallowRef<SelectOption<string>[]>([]);
-api
-  .listFonts()
-  .then((l) => (installed.value = l.map((f) => ({ value: f.name, label: f.label })).sort((a, b) => compareNames(a.label, b.label))))
-  .catch((e) => logError("fonts", e));
+async function loadFonts() {
+  try {
+    const l = await api.listFonts();
+    installed.value = l.map((f) => ({ value: f.name, label: f.label })).sort((a, b) => compareNames(a.label, b.label));
+  } catch (e) {
+    logError("fonts", e);
+  }
+}
+watch(lang, loadFonts, { immediate: true }); // their names are in the language of Tai
 const savedFont = computed(() => cfg.value?.General.FontFamily.trim() ?? "");
 /** 默认, 跟随系统, all installed ones. A name typed by hand in an earlier version stays, also when it is not among them. */
 const fonts = computed<SelectOption<string>[]>(() => {
