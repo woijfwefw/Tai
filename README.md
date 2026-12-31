@@ -17,7 +17,7 @@
     <td colspan="2" align="center"><img src="docs/screenshots/en/overview.png" alt="Overview" width="800"/></td>
   </tr>
   <tr>
-    <td align="center" colspan="2"><b>Dark mode</b>: follows Windows, or switch it yourself</td>
+    <td align="center" colspan="2"><b>Dark mode</b>: follows your system, or switch it yourself</td>
   </tr>
   <tr>
     <td colspan="2" align="center"><img src="docs/screenshots/en/overview_dark.png" alt="Dark mode" width="800"/></td>
@@ -105,7 +105,7 @@ If you do not want that many charts on one screen, use “1.x style” (called �
 | Your own overview | Add, delete, move and resize the cards of the overview, or build your own charts: pick the data, how to split it, the period and one of 33 kinds of charts. Use the grid button at the top left of the overview, or Settings → Appearance → Customize overview. The default can be restored at any time |
 | Categories | Group apps and websites. Rules sort them automatically by name, folder or address. A website can count in an app category, its time is then taken out of the browser. Categorize many at once or by dragging, with undo. Can count only your working hours, from and to the hours you set |
 | Automatic sorting | A built-in library knows common programs and websites and can sort them for you: only what has no category yet, new ones as they show up (a notification says where they went), or everything again, with a list to look through before anything changes. Or delete your own categories in one go and use the built-in ones. All of it can be undone later. Off by default: Settings → Sorting |
-| AI decisions | For what the library doesn't know, AI can decide with your own OpenAI or Jev key, or with another platform or a model on your PC: enter the address of anything that speaks the OpenAI API, such as DeepSeek or Ollama. Nothing that has a category is sent. What the name doesn't tell is looked up on the website's own start page, then a model you choose is asked, and categories you are missing are added, based on what you use (these two need an OpenAI key or your own service). One click does all of it, what still can't be recognized goes to “Other”, you can watch every step, and nothing is sorted before you confirm. ChatGPT and Codex subscriptions don't include the API and can't be used as a key |
+| AI decisions | For what the library doesn't know, AI can decide with your own OpenAI or Jev key, or with another platform or a model on your computer: enter the address of anything that speaks the OpenAI API, such as DeepSeek or Ollama. Nothing that has a category is sent. What the name doesn't tell is looked up on the website's own start page, then a model you choose is asked, and categories you are missing are added, based on what you use (these two need an OpenAI key or your own service). One click does all of it, what still can't be recognized goes to “Other”, you can watch every step, and nothing is sorted before you confirm. ChatGPT and Codex subscriptions don't include the API and can't be used as a key |
 | Questions from AI tools | AI tools with MCP (Claude, Codex, Cursor, Cherry Studio and others) can ask Tai how long you worked today, what you did on some day at some time, or which document took the most time. They can only read. Off by default: turn on Settings → Data → Let AI tools ask Tai, then enter the configuration shown there in the AI tool |
 | Merge apps | When a renamed program shows up twice, right-click to merge the two. Time under the old name counts there from then on. A backup is saved first |
 | Ignore list and allowlist | Leave out apps and websites by process name, address or regular expression, or track only the apps or websites on the allowlist |
@@ -114,9 +114,9 @@ If you do not want that many charts on one screen, use “1.x style” (called �
 | Live display | (Windows) See how long you have used the current app on the taskbar, and today’s total, categories and hours on your desktop. Both are off by default: Settings → Live display |
 | Backup and merging | Saves a copy to a folder of your choice automatically, a cloud folder works too. Records of another computer can be merged in without counting anything twice |
 | Export | Saves any period as CSV (UTF-8 with BOM, opens in Excel), or copies it as a table to paste |
-| Languages | English and Simplified Chinese. New installs follow Windows, and you can change it in Settings → General |
+| Languages | English and Simplified Chinese. New installs follow your system language, and you can change it in Settings → General |
 | Two layouts | “Full” shows many charts on one screen, “[1.x style](#1x-style)” has the pages of Tai 1.x. Both use the same data |
-| Appearance | Light, dark or like Windows, with several color themes. Chart colors come from the icons of your apps and websites. Zoom, font and corners can be changed |
+| Appearance | Light, dark or follow system, with several color themes. Chart colors come from the icons of your apps and websites. Zoom, font and corners can be changed |
 
 ## Getting started
 
@@ -135,9 +135,9 @@ If you do not want that many charts on one screen, use “1.x style” (called �
 
 > **macOS first launch**: Open the `.dmg` and drag `Tai.app` into `Applications`. Because the open-source build is not notarized with a paid Apple Developer certificate yet, if macOS says it cannot verify the developer, open **System Settings → Privacy & Security** and click **Open Anyway**, or run `xattr -cr /Applications/Tai.app` in Terminal. Basic app & website time tracking needs no permissions; optional window title tracking uses **Accessibility** permission (Settings → Recording → Window titles).
 
-Later versions come from Tai itself: Settings → About → Check for updates shows what is new, and “Download and update” gets it, installs it and opens Tai again. This works from the version after 2.7.0; from 2.7.0 or older, install the new version over the old one once. If you use Scoop, see below.
+Later versions can be checked inside Tai: Settings → About → Check for updates shows what is new. On Windows, “Download and update” gets it, installs it and opens Tai again (from versions after 2.7.0); on macOS, it opens the release page so you can download the new `.dmg` and drag `Tai.app` into `Applications` (your records in `~/Library/Application Support/Tai` are kept). If you use Scoop on Windows, see below.
 
-#### Scoop
+#### Scoop (Windows)
 
 ```powershell
 scoop bucket add tai https://github.com/woijfwefw/Tai
@@ -148,19 +148,19 @@ Quit Tai before you update (right-click the tray icon), then run `scoop update t
 
 winget is not available yet.
 
-> Do not run Tai as administrator. It also tracks apps that run as administrator. If you tick “Run this program as an administrator” for Tai, Windows blocks it at sign-in and it no longer starts with Windows.
+> **Windows notes**: Do not run Tai as administrator. It also tracks apps that run as administrator. If you tick “Run this program as an administrator” for Tai, Windows blocks it at sign-in and it no longer starts with Windows.
 >
-> Tai 2 needs the Microsoft Edge WebView2 Runtime. Windows 10 and 11 usually have it, and the installer downloads it if it is missing.
+> On Windows, Tai 2 needs the Microsoft Edge WebView2 Runtime. Windows 10 and 11 usually have it, and the installer downloads it if it is missing. (On macOS, Tai uses the built-in system WebKit.)
 
 ### 2. Track websites (optional)
 
 1. Turn on “Track websites” in Settings → Websites
 2. Install the browser extension:
-   - Chrome / Edge: install [Tai Web Time](https://chromewebstore.google.com/detail/tai-web-time/lojcjfcbehkdeflbmjjannobpongigdn) from the Chrome Web Store. The first time, Edge asks whether to allow extensions from other stores: choose “Allow”
+   - Chrome / Edge (or other Chromium browsers): install [Tai Web Time](https://chromewebstore.google.com/detail/tai-web-time/lojcjfcbehkdeflbmjjannobpongigdn) from the Chrome Web Store. The first time, Edge asks whether to allow extensions from other stores: choose “Allow”
      - If you have the old extension Tai Sentry, or installed this one from the zip file, remove the old one and keep only the one from the store
      - If you can't open the Chrome Web Store: download `Tai_extension_chrome_x.y.z.zip` from the [latest release](https://github.com/woijfwefw/Tai/releases/latest) and unzip it into a folder that you keep. Open `chrome://extensions` (`edge://extensions` in Edge), turn on “Developer mode”, click “Load unpacked” and choose the folder. An extension installed this way does not update itself: unzip the new file over this folder and click the reload button of the extension on that page
-   - Firefox: install [Tai Sentry](https://addons.mozilla.org/firefox/addon/tai-sentry/) from the Mozilla store (maintained by the community). After you come back to the PC, version 0.2 in the store counts again only once you switch tabs or windows. [WebExtensions/Firefox](WebExtensions/Firefox) in this repository has the fix but is not in the store yet
-3. The extension sends the time of the current page to Tai over `ws://127.0.0.1:8908/TaiWebSentry` on your own PC. No other server is involved. [What it sends](WebExtensions/PRIVACY.md)
+   - Firefox: install [Tai Sentry](https://addons.mozilla.org/firefox/addon/tai-sentry/) from the Mozilla store (maintained by the community). After you come back to the computer, version 0.2 in the store counts again only once you switch tabs or windows. [WebExtensions/Firefox](WebExtensions/Firefox) in this repository has the fix but is not in the store yet
+3. The extension sends the time of the current page to Tai over `ws://127.0.0.1:8908/TaiWebSentry` on your own computer. No other server is involved. [What it sends](WebExtensions/PRIVACY.md)
 
 ### 3. Import old data, change computers
 
@@ -179,7 +179,7 @@ When Tai 2 already has records, you can choose:
 - **Merge** adds the records you do not have yet and keeps your settings. Importing the same data again counts nothing twice. If both computers were used at the same time, the time is added up, at most 1 hour per app per hour
 - **Replace** puts that data in place of all your records and categories
 
-Both save your present records in `Data\backup` first.
+Both save your present records in `Data/backup` first.
 
 **Back up and restore**
 
@@ -191,8 +191,8 @@ Settings → Data → Categories exports the categories, their rules and what is
 
 ### 4. Uninstall
 
-1. Turn off “Start with Windows” in Settings → Startup, if it is on
-2. Uninstall Tai, or delete its folder
+1. Turn off “Start at login” in Settings → Startup, if it is on
+2. On Windows, uninstall Tai or delete its folder; on macOS, move `Tai.app` from `Applications` to the Trash (and delete `~/Library/Application Support/Tai` if you also want to remove your local records)
 
 ## Run from source
 
@@ -265,7 +265,7 @@ On Windows, the installer is `rust/target/release/bundle/nsis/Tai_<version>_x64-
    git push origin vx.y.z
    ```
 
-3. GitHub Actions builds everything and creates a draft release with the installer, the portable version (each with a `.sha256` file) and the browser extensions
+3. GitHub Actions builds everything and creates a draft release with the Windows installers & portable zips, macOS `.dmg` disk images (each with a `.sha256` file) and the browser extensions
 4. Check the text and the files on the releases page, then publish it
 5. Afterwards update the Scoop and winget manifests, see [packaging/README.md](packaging/README.md) (in Chinese)
 
@@ -278,7 +278,7 @@ On Windows, the installer is `rust/target/release/bundle/nsis/Tai_<version>_x64-
 | Folder | Content |
 | --- | --- |
 | `rust/crates/tai-core` | The core: tracking the window in front, SQLite storage, statistics, settings, WebSocket server for the extension |
-| `rust/app/src-tauri` | The Tauri shell: window, tray, single instance, start with Windows, commands |
+| `rust/app/src-tauri` | The Tauri shell: window, tray / menu bar, single instance, start at login, commands |
 | `rust/app/src` | The interface: Vue 3 + TypeScript |
 | `rust/app/locales` | The texts in each language |
 | `rust/app/design` | Design notes for the pages (in Chinese) |
@@ -288,15 +288,15 @@ On Windows, the installer is `rust/target/release/bundle/nsis/Tai_<version>_x64-
 
 ## Data and privacy
 
-- On Windows, everything is stored in the program folder on your PC (`Data\data.db` and `Data\AppConfig.json`). On macOS, data is stored in `~/Library/Application Support/Tai/Data/` (`data.db` and `AppConfig.json`, SQLite, not encrypted)
-- Window titles (such as document or chat names) are stored only on this PC. You can turn this off in Settings or exclude single apps. Browsers and password managers are left out by default. Automatic backups contain no window titles; exported CSV and category files may
-- The timeline (from when to when each app was in front) is stored only on this PC. You can turn it off in Settings. Automatic backups and exported CSV files contain it
-- Sorting with the built-in library happens on your PC. Nothing is sent or downloaded for it. It is off by default and does nothing until you use it
-- Only if you entered a key or a service of your own and click “Let AI decide”, Tai sends the program name, file description, product and company or the website domain of what has no category, and the names of your categories, to the service you chose (OpenAI, Jev or the address you entered). If the domain doesn't tell what a website is, Tai opens its start page and sends the title and description along; of a domain that no longer exists only the main domain is sent. With an OpenAI key or your own service, that one is also asked about what is still not recognized or fits no category, and gets the names of your categories and the share of your time in each, in percent. Never sent are window titles, file paths, times, names in your local network, or apps and websites you ignore. Windows encrypts the key on your PC; it is not part of backups, exports or logs
+- On Windows, everything is stored in the program folder on your computer (`Data\data.db` and `Data\AppConfig.json`). On macOS, data is stored in `~/Library/Application Support/Tai/Data/` (`data.db` and `AppConfig.json`, SQLite, not encrypted)
+- Window titles (such as document or chat names) are stored only on this computer. You can turn this off in Settings or exclude single apps. Browsers and password managers are left out by default. Automatic backups contain no window titles; exported CSV and category files may
+- The timeline (from when to when each app was in front) is stored only on this computer. You can turn it off in Settings. Automatic backups and exported CSV files contain it
+- Sorting with the built-in library happens on your computer. Nothing is sent or downloaded for it. It is off by default and does nothing until you use it
+- Only if you entered a key or a service of your own and click “Let AI decide”, Tai sends the program name, file description, product and company or the website domain of what has no category, and the names of your categories, to the service you chose (OpenAI, Jev or the address you entered). If the domain doesn't tell what a website is, Tai opens its start page and sends the title and description along; of a domain that no longer exists only the main domain is sent. With an OpenAI key or your own service, that one is also asked about what is still not recognized or fits no category, and gets the names of your categories and the share of your time in each, in percent. Never sent are window titles, file paths, times, names in your local network, or apps and websites you ignore. The key is encrypted and stored locally on your computer; it is not part of backups, exports or logs
 - Tai goes online in four cases only: to download website icons when website tracking is on (from the website; if that fails from DuckDuckGo, which then learns the name of the website, but not the page); to ask GitHub for the latest version and its release notes when you click “Check for updates” or turn on “Check on start” (off by default); to download the new version from GitHub when you click “Download and update”; and to ask OpenAI, Jev or the address you entered when you save a key, set up a service of your own or click “Let AI decide”, which also opens the start pages of websites without a category
-- Only if you turn on “Let AI tools ask Tai” (off by default), the AI tools you added Tai to can read usage times, the timeline, window titles and web addresses. Tai answers them on your PC only; whether they pass it on to their own provider is up to them
+- Only if you turn on “Let AI tools ask Tai” (off by default), the AI tools you added Tai to can read usage times, the timeline, window titles and web addresses. Tai answers them on your computer only; whether they pass it on to their own provider is up to them
 - Apart from that, Tai does not collect or upload anything about you
-- The browser extension talks only to Tai on the same PC
+- The browser extension talks only to Tai on the same computer
 
 ## Disclaimer
 
