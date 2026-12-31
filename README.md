@@ -1,8 +1,8 @@
 <div align="center">
     <p>English | <a href="README.zh-CN.md">简体中文</a></p>
     <img src="rust/app/public/logo.png" alt="Tai" width="96"/>
-    <h1>Tai - app and website time tracker for Windows</h1>
-    <p>See how long you use each app and website. Your data is stored on your PC.</p>
+    <h1>Tai - app and website time tracker for Windows &amp; macOS</h1>
+    <p>See how long you use each app and website. Your data is stored on your own computer.</p>
     <p>Version 2 is rewritten in Rust + Tauri: lighter, faster, with a new interface. It reads the data of 1.x.</p>
     <p>Join the Telegram group: <a href="https://t.me/+ui-Mz3rf_UwzYmEx">https://t.me/+ui-Mz3rf_UwzYmEx</a></p>
 </div>
@@ -97,9 +97,9 @@ If you do not want that many charts on one screen, use “1.x style” (called �
 
 | Feature | What it does |
 | --- | --- |
-| App time | Records how long each window is in front, added up by hour. It pauses when you leave the PC (you can turn this off or choose after how many minutes). A gamepad counts as using the PC |
+| App time | Records how long each window is in front, added up by hour (including cursor-hovered floating tool panels such as Quicker on Windows or Raycast / Alfred on macOS). It pauses when you leave the computer (you can turn this off or choose after how many minutes). On Windows, a gamepad counts as using the PC |
 | Website time | With the browser extension (Chrome / Edge / Firefox) it records the time and title of each page |
-| Windows of an app | Shows how long you used each document, mini program or emulator window of an app. Windows can count in another category by their title |
+| Windows of an app | Shows how long you used each document, mini program or emulator window of an app. Windows can count in another category by their title (on macOS, grant Accessibility permission in System Settings if you want window title breakdown) |
 | Periods | Every page can show a day, week, month, year or your own range, compared with the period before. A day can start as late as 6 AM, so a late night counts for the day before |
 | Insights | Says in plain words what is different today, such as “1.5 hours more than usual” |
 | Your own overview | Add, delete, move and resize the cards of the overview, or build your own charts: pick the data, how to split it, the period and one of 33 kinds of charts. Use the grid button at the top left of the overview, or Settings → Appearance → Customize overview. The default can be restored at any time |
@@ -110,8 +110,8 @@ If you do not want that many charts on one screen, use “1.x style” (called �
 | Merge apps | When a renamed program shows up twice, right-click to merge the two. Time under the old name counts there from then on. A backup is saved first |
 | Ignore list and allowlist | Leave out apps and websites by process name, address or regular expression, or track only the apps or websites on the allowlist |
 | Linked apps | For work on several screens: a group of apps counts time together |
-| Reminders | Set minutes per day for an app, a website or a category and get a Windows notification when you reach them |
-| Live display | See how long you have used the current app on the taskbar, and today’s total, categories and hours on your desktop. Both are off by default: Settings → Live display |
+| Reminders | Set minutes per day for an app, a website or a category and get a system notification when you reach them |
+| Live display | (Windows) See how long you have used the current app on the taskbar, and today’s total, categories and hours on your desktop. Both are off by default: Settings → Live display |
 | Backup and merging | Saves a copy to a folder of your choice automatically, a cloud folder works too. Records of another computer can be merged in without counting anything twice |
 | Export | Saves any period as CSV (UTF-8 with BOM, opens in Excel), or copies it as a table to paste |
 | Languages | English and Simplified Chinese. New installs follow Windows, and you can change it in Settings → General |
@@ -126,10 +126,14 @@ If you do not want that many charts on one screen, use “1.x style” (called �
 
 1. Open the releases page: https://github.com/woijfwefw/Tai/releases
 2. Pick one file under `Assets` of the latest version:
-   - `Tai_x.y.z_x64-setup.exe`: installer. It installs for your user only and needs no administrator rights. To update by hand, install over the old version, your data is kept
-   - `Tai_x.y.z_x64_portable.zip`: portable. Unzip it anywhere and run `tai-app.exe`. The data is saved next to the exe
+   - `Tai_x.y.z_x64-setup.exe`: Windows installer (x64). It installs for your user only and needs no administrator rights. To update by hand, install over the old version, your data is kept
+   - `Tai_x.y.z_x64_portable.zip`: Windows portable (x64). Unzip it anywhere and run `tai-app.exe`. The data is saved next to the exe
    - Windows on Arm: `Tai_arm64_x.y.z-setup.exe` or `Tai_arm64_x.y.z_portable.zip`
-3. Tai starts and shows an icon in the system tray
+   - macOS (Apple Silicon, M1–M5): `Tai_macos_x.y.z_arm64.dmg`
+   - macOS (Intel): `Tai_macos_x.y.z_x64.dmg`
+3. Tai starts and shows an icon in the system tray (or macOS menu bar)
+
+> **macOS first launch**: Open the `.dmg` and drag `Tai.app` into `Applications`. Because the open-source build is not notarized with a paid Apple Developer certificate yet, if macOS says it cannot verify the developer, open **System Settings → Privacy & Security** and click **Open Anyway**, or run `xattr -cr /Applications/Tai.app` in Terminal. Basic app & website time tracking needs no permissions; optional window title tracking uses **Accessibility** permission (Settings → Recording → Window titles).
 
 Later versions come from Tai itself: Settings → About → Check for updates shows what is new, and “Download and update” gets it, installs it and opens Tai again. This works from the version after 2.7.0; from 2.7.0 or older, install the new version over the old one once. If you use Scoop, see below.
 
@@ -166,6 +170,7 @@ winget is not available yet.
 2. On its first start, Tai 2 looks for the data of 1.x and asks whether to import it (records, icons, settings). It only copies, the old files stay as they are
 3. If it finds nothing, choose the folder of 1.x yourself in Settings → Data → Import data
 4. Then turn off “start with Windows” in 1.x, or both versions run at the same time. Tai reminds you of this after the import
+5. If some days in your old 1.5.0.x database had inflated daily totals (above the sum of the hourly records on the same day), Settings → Data shows a one-click **Repair inflated 1.x daily totals** button that backs up the database and aligns those days with their hourly records
 
 **Merge or replace**
 
@@ -193,10 +198,10 @@ Settings → Data → Categories exports the categories, their rules and what is
 
 ### What you need
 
-- Windows 10 / 11 (x64), Windows 11 (Arm64)
+- Windows 10 / 11 (x64 or Arm64), or macOS 11+ (Apple Silicon or Intel)
 - [Rust](https://www.rust-lang.org/tools/install): the version is set in `rust/rust-toolchain.toml`, rustup installs it by itself
 - [Node.js](https://nodejs.org/) 20.19+ or 22.12+
-- Microsoft C++ Build Tools and WebView2, see the [Tauri prerequisites](https://tauri.app/start/prerequisites/)
+- On Windows: Microsoft C++ Build Tools and WebView2; on macOS: Xcode Command Line Tools (`xcode-select --install`). See the [Tauri prerequisites](https://tauri.app/start/prerequisites/)
 - Tauri CLI (optional): `cargo install tauri-cli --version 2.13.1 --locked` (older versions do not know all settings of the installer). Without it, use `npm run tauri` in place of `cargo tauri` below
 
 ### Get the code
@@ -218,7 +223,13 @@ npm run tauri dev
 Use a separate data folder, so that the Tai you use every day is not touched:
 
 ```powershell
+# Windows (PowerShell)
 $env:TAI_ROOT = "D:\tai-dev"; cargo tauri dev
+```
+
+```bash
+# macOS
+TAI_ROOT=/tmp/tai-dev npm run tauri dev
 ```
 
 ### Run the tests
@@ -236,7 +247,7 @@ cd rust/app
 cargo tauri build
 ```
 
-The installer is `rust/target/release/bundle/nsis/Tai_<version>_x64-setup.exe`, the program itself `rust/target/release/tai-app.exe`.
+On Windows, the installer is `rust/target/release/bundle/nsis/Tai_<version>_x64-setup.exe` and the program itself `rust/target/release/tai-app.exe`. On macOS, the app bundle is `rust/target/release/bundle/macos/Tai.app` and the disk image `rust/target/release/bundle/dmg/Tai_<version>_<arch>.dmg`.
 
 ### Publish a new version
 
@@ -277,7 +288,7 @@ The installer is `rust/target/release/bundle/nsis/Tai_<version>_x64-setup.exe`, 
 
 ## Data and privacy
 
-- Everything is stored in the program folder on your PC, in `Data\data.db` (SQLite, not encrypted) and `Data\AppConfig.json`
+- On Windows, everything is stored in the program folder on your PC (`Data\data.db` and `Data\AppConfig.json`). On macOS, data is stored in `~/Library/Application Support/Tai/Data/` (`data.db` and `AppConfig.json`, SQLite, not encrypted)
 - Window titles (such as document or chat names) are stored only on this PC. You can turn this off in Settings or exclude single apps. Browsers and password managers are left out by default. Automatic backups contain no window titles; exported CSV and category files may
 - The timeline (from when to when each app was in front) is stored only on this PC. You can turn it off in Settings. Automatic backups and exported CSV files contain it
 - Sorting with the built-in library happens on your PC. Nothing is sent or downloaded for it. It is off by default and does nothing until you use it

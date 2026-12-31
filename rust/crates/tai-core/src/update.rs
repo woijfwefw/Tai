@@ -185,7 +185,10 @@ pub fn fetch_latest(source: &Source) -> Result<Release> {
 /// The setup and the portable zip of `version` for this processor. The Arm64 names sort after the x64 setup, because
 /// Tai 1.x downloads the first file of a release.
 fn file_names(version: &str) -> (String, String) {
-    if cfg!(target_arch = "aarch64") {
+    if cfg!(target_os = "macos") {
+        let arch = if cfg!(target_arch = "aarch64") { "arm64" } else { "x64" };
+        (format!("Tai_macos_{version}_{arch}.dmg"), format!("Tai_macos_{version}_{arch}.app.tar.gz"))
+    } else if cfg!(target_arch = "aarch64") {
         (format!("Tai_arm64_{version}-setup.exe"), format!("Tai_arm64_{version}_portable.zip"))
     } else {
         (format!("Tai_{version}_x64-setup.exe"), format!("Tai_{version}_x64_portable.zip"))

@@ -25,6 +25,7 @@ sha2 = "0.11"
 png = "0.17"
 image = { version = "0.25", default-features = false, features = ["bmp", "gif", "ico", "jpeg", "png", "webp"] }
 tempfile = "3"
+libc = "0.2"
 
 [workspace.dependencies.windows]
 version = "0.61"
