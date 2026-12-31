@@ -128,6 +128,7 @@ If you do not want that many charts on one screen, use “1.x style” (called �
 2. Pick one file under `Assets` of the latest version:
    - `Tai_x.y.z_x64-setup.exe`: installer. It installs for your user only and needs no administrator rights. To update by hand, install over the old version, your data is kept
    - `Tai_x.y.z_x64_portable.zip`: portable. Unzip it anywhere and run `tai-app.exe`. The data is saved next to the exe
+   - Windows on Arm: `Tai_arm64_x.y.z-setup.exe` or `Tai_arm64_x.y.z_portable.zip`
 3. Tai starts and shows an icon in the system tray
 
 Later versions come from Tai itself: Settings → About → Check for updates shows what is new, and “Download and update” gets it, installs it and opens Tai again. This works from the version after 2.7.0; from 2.7.0 or older, install the new version over the old one once. If you use Scoop, see below.
@@ -192,7 +193,7 @@ Settings → Data → Categories exports the categories, their rules and what is
 
 ### What you need
 
-- Windows 10 / 11 (x64)
+- Windows 10 / 11 (x64), Windows 11 (Arm64)
 - [Rust](https://www.rust-lang.org/tools/install): the version is set in `rust/rust-toolchain.toml`, rustup installs it by itself
 - [Node.js](https://nodejs.org/) 20.19+ or 22.12+
 - Microsoft C++ Build Tools and WebView2, see the [Tauri prerequisites](https://tauri.app/start/prerequisites/)

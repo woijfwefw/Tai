@@ -17,7 +17,18 @@ concurrency:
 
 jobs:
   build:
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      # One after the other: the x64 build creates the draft, the Arm64 build adds its files to it.
+      # Publish the draft only after both are done.
+      max-parallel: 1
+      matrix:
+        include:
+          - os: windows-latest
+            arch: x64
+          - os: windows-11-arm
+            arch: arm64
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
 
@@ -81,6 +92,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           projectPath: rust/app
+          # Arm64 names have to sort after Tai_<version>_x64-setup.exe, see "Zip browser extensions".
+          releaseAssetNamePattern: ${{ matrix.arch == 'arm64' && 'Tai_arm64_[version][setup][ext]' || '' }}
           tagName: ${{ github.ref_name }}
           releaseName: 'Tai v__VERSION__'
           releaseDraft: true
@@ -89,6 +102,7 @@ jobs:
           releaseBody: |
             - Installer: `Tai___VERSION___x64-setup.exe`. Already have Tai? Just run it, no need to uninstall first. Your records and settings are kept
             - Portable: `Tai___VERSION___x64_portable.zip`, unzip and run
+            - Windows on Arm: `Tai_arm64___VERSION__-setup.exe` or `Tai_arm64___VERSION___portable.zip`
             - Coming from 2.7.0 or an older 2.x: download it by hand this once. After that, one click inside Tai downloads and installs an update
             - Coming from 1.x: Tai offers to import your old data on the first start
             - Needs the WebView2 Runtime, the installer downloads it if it is missing
@@ -98,6 +112,7 @@ jobs:
 
             - 安装版：下载 `Tai___VERSION___x64-setup.exe` 运行。已经装过 Tai 的直接运行就行，不用先卸载，记录和设置都会保留
             - 免安装版：下载 `Tai___VERSION___x64_portable.zip`，解压即用
+            - Windows on Arm 设备：下载 `Tai_arm64___VERSION__-setup.exe` 或 `Tai_arm64___VERSION___portable.zip`
             - 从 2.7.0 或更早的 2.x 升级：这一次需要手动下载，以后在 Tai 里点一下就能下载并安装更新
             - 从 1.x 升级：启动后会自动提示导入旧数据
             - 需要 WebView2 运行时，安装包会自动下载
@@ -116,8 +131,10 @@ jobs:
         shell: pwsh
         env:
           VERSION: ${{ steps.version.outputs.version }}
+          ARCH: ${{ matrix.arch }}
         run: |
           $v = $env:VERSION
+          $name = if ($env:ARCH -eq 'arm64') { "Tai_arm64_${v}" } else { "Tai_${v}_x64" }
           $exe = 'rust/target/release/tai-app.exe'
           if (-not (Test-Path $exe)) { Write-Error "$exe not found"; exit 1 }
           $setup = @(Get-ChildItem 'rust/target/release/bundle/nsis/*-setup.exe' -ErrorAction SilentlyContinue)
@@ -127,15 +144,16 @@ jobs:
           Copy-Item $exe $stage
           $out = Join-Path $env:RUNNER_TEMP 'out'
           New-Item -ItemType Directory -Force $out | Out-Null
-          $zip = Join-Path $out "Tai_${v}_x64_portable.zip"
+          $zip = Join-Path $out "${name}_portable.zip"
           Compress-Archive -Path $stage -DestinationPath $zip -Force
-          Copy-Item $setup.FullName $out
+          Copy-Item $setup[0].FullName (Join-Path $out "${name}-setup.exe")
           "out=$out" >> $env:GITHUB_OUTPUT
 
       # manifest.json sits at the root of each zip, as "load unpacked" and web-ext expect.
       # Keep these names sorting after Tai_<version>_x64-setup.exe: GitHub lists assets by name, and the 1.x updater
       # downloads the first one and unpacks it over the 1.x folder.
       - name: Zip browser extensions
+        if: matrix.arch == 'x64'
         shell: pwsh
         env:
           VERSION: ${{ steps.version.outputs.version }}
@@ -175,6 +193,6 @@ jobs:
         if: github.ref_type != 'tag'
         uses: actions/upload-artifact@v7
         with:
-          name: Tai_${{ steps.version.outputs.version }}_x64
+          name: Tai_${{ steps.version.outputs.version }}_${{ matrix.arch }}
           path: ${{ steps.portable.outputs.out }}
           if-no-files-found: error

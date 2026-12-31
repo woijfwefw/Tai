@@ -128,6 +128,7 @@
 2. 在最新版本的 `Assets` 里任选一个下载：
    - `Tai_x.y.z_x64-setup.exe`：安装版，装到当前用户目录，不需要管理员权限；手动升级时直接覆盖安装，数据会保留
    - `Tai_x.y.z_x64_portable.zip`：免安装版，解压到任意文件夹后运行 `tai-app.exe`，数据保存在 exe 同目录
+   - Windows on Arm 设备：`Tai_arm64_x.y.z-setup.exe` 或 `Tai_arm64_x.y.z_portable.zip`
 3. 启动后系统托盘里会出现 Tai 图标
 
 以后的新版本可以直接在 Tai 里更新：设置 → 关于 → 检查更新，看完更新内容点「下载并更新」，装好后 Tai 会自动重新打开。2.7.0 之后的版本才有这个功能，2.7.0 和更早的版本需要先手动覆盖安装一次。用 Scoop 安装的见下面。
@@ -192,7 +193,7 @@ winget 还在准备中，暂时不能用它安装。
 
 ### 环境要求
 
-- Windows 10 / 11（x64）
+- Windows 10 / 11（x64）、Windows 11（Arm64）
 - [Rust](https://www.rust-lang.org/tools/install)：版本由 `rust/rust-toolchain.toml` 固定，rustup 会自动安装
 - [Node.js](https://nodejs.org/) 20.19+ 或 22.12+
 - Microsoft C++ 生成工具和 WebView2，参考 [Tauri 环境准备](https://tauri.app/start/prerequisites/)
